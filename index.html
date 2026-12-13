@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Közösségi Mozi – Aktuális belépő</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0e0e11;
+      color: #f3f3f6;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
+    .card {
+      max-width: 480px;
+      width: 100%;
+      background: #18181f;
+      border: 1px solid #2a2a36;
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.6rem;
+    }
+    p {
+      margin: 0 0 18px;
+      color: #b4b4c6;
+      line-height: 1.5;
+    }
+    .url-box {
+      background: #111116;
+      border: 1px solid #262630;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: #8fd3ff;
+      word-break: break-all;
+      margin-bottom: 20px;
+    }
+    .btn {
+      display: inline-block;
+      background: #3b82f6;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 12px 22px;
+      border-radius: 9px;
+      font-size: 1rem;
+    }
+    .btn:hover, .btn:focus {
+      background: #2563eb;
+    }
+    .btn.disabled {
+      background: #333340;
+      color: #8c8ca1;
+      pointer-events: none;
+    }
+    .meta {
+      margin-top: 16px;
+      font-size: 0.82rem;
+      color: #848498;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Közösségi Mozi</h1>
+    <p>Kattints a gombra az aktuális elérési cím megnyitásához.</p>
+    <div id="url-display" class="url-box">Cím betöltése...</div>
+    <a id="enter-btn" class="btn disabled" href="#">Belépés a moziba</a>
+    <div id="updated-display" class="meta"></div>
+  </div>
+
+  <script>
+    (function () {
+      var urlBox = document.getElementById('url-display');
+      var btn = document.getElementById('enter-btn');
+      var meta = document.getElementById('updated-display');
+
+      fetch('tunnel.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('Nincs tunnel.json');
+          return res.json();
+        })
+        .then(function (data) {
+          var tunnelUrl = (data && data.url ? String(data.url) : '').trim();
+          if (!tunnelUrl || tunnelUrl.indexOf('https://') !== 0) {
+            throw new Error('Érvénytelen cím');
+          }
+          urlBox.textContent = tunnelUrl;
+          btn.href = tunnelUrl;
+          btn.classList.remove('disabled');
+          if (data.updated_at) {
+            meta.textContent = 'Utoljára frissítve: ' + data.updated_at;
+          }
+        })
+        .catch(function () {
+          urlBox.textContent = 'Jelenleg nincs aktív tunnel-cím beállítva.';
+          btn.classList.add('disabled');
+        });
+    })();
+  </script>
+</body>
+</html>
